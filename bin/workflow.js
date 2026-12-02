@@ -236,7 +236,7 @@ function readFileInput(selector) {
 }
 
 async function chooseFile({ session, tab, input, file }) {
-  if (process.platform !== 'win32' || typeof WebSocket === 'undefined') throw new Error('Requires Windows and Node.js 22 or newer.');
+  if (process.platform !== 'win32' || typeof WebSocket === 'undefined') throw new Error('Requires Windows and Node.js 22.13 or newer.');
   if (![session, input, file].every(Boolean) || !isAbsolute(file)) throw invalid(usage);
   const stat = statSync(file);
   if (!stat.isFile()) throw new Error('Expected a regular file.');
@@ -319,7 +319,8 @@ async function main() {
   // Before the Node.js check: the people with an old Node.js are the ones who need it most.
   if (args[0] === 'doctor') { process.exitCode = await doctorCommand(args.slice(1)); return; }
   if (args[0] === '--version') { console.log(JSON.stringify({ ok: true, data: versionReport({ nativeBinary: nativeBinary(), browserBinary: optionalBrowserBinary() }) })); return; }
-  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('The workflow commands require Node.js 22.13 or later. slipwing doctor lists what else needs attention.');
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 13)) throw new Error('The workflow commands require Node.js 22.13 or later. slipwing doctor lists what else needs attention.');
   const command = args.shift();
   if (!Object.hasOwn(COMMAND_OPTIONS, command)) throw invalid(usage);
   if (command === 'mcp') { await mcp.serve({ workflowPath: __filename }); return; }

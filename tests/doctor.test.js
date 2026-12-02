@@ -56,7 +56,11 @@ test('a Node.js that is too old, or has no SQLite, says which Node.js to install
   let report = await diagnose(computer({ node: { version: '20.11.0', sqlite: () => false } }), 'en');
   assert.equal(report.checks[0].state, 'fix');
   assert.match(report.checks[0].text, /Node\.js 20\.11\.0: install 22\.13 or later/);
-  report = await diagnose(computer({ node: { version: '22.5.1', sqlite: () => false } }), 'en');
+  report = await diagnose(computer({ node: { version: '22.12.0', sqlite: () => true } }), 'en');
+  assert.match(report.checks[0].text, /Node.js 22.12.0: install 22.13 or later/);
+  report = await diagnose(computer({ node: { version: '22.13.0', sqlite: () => true } }), 'en');
+  assert.equal(report.checks[0].state, 'ok');
+  report = await diagnose(computer({ node: { version: '24.1.0', sqlite: () => false } }), 'en');
   assert.match(report.checks[0].text, /no built-in SQLite, so jobs and watches cannot run/);
   assert.equal(report.ok, false);
 });
