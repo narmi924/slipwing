@@ -10,6 +10,7 @@ test('inside WSL every command goes to the Windows Slipwing except the ones that
   assert.equal(wsl.handsOff(['run', '--file', 'task.js'], linux), true);
   assert.equal(wsl.handsOff(['mcp'], linux), true);
   assert.equal(wsl.handsOff(['--version'], linux), true);
+  assert.equal(wsl.handsOff(['doctor'], linux), true, 'the check looks at the Windows install that does the work');
   assert.equal(wsl.handsOff(['skill', '--install'], linux), false, 'the skill goes into the WSL home');
   assert.equal(wsl.handsOff(['setup'], linux), false);
 });

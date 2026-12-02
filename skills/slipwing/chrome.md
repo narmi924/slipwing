@@ -61,6 +61,12 @@ the user first; the sign-in lands in the same profile `run --space` uses.
 `slipwing space` reports whether the background browser is running and its profile directory exists. Confirm sign-in on
 the site itself by reading an account-only page with `run --space`.
 
+When `web.open` lands on a sign-in page (a password field, a move to a login address, a sign-in dialog), the reply
+warns once per site and says what fits the browser in use: the clean browser has none of the user's sign-ins, so ask
+whether they are signed in to the site in their own Chrome (then `--chrome`) or want to sign in once with
+`space --login URL` (then `--space`); in `--space` the user signs in once with `space --login`; in their Chrome they
+sign in in that tab. Ask, then run again; never type a password or pass a sign-in for them.
+
 Some sites check every page and refuse any browser the agent runs, signed in or not. `web.open` waits about 15 seconds
 on such a check, then stops with `BROWSER_REFUSED`. Tell the user; the route left for that site is their own Chrome
 (`--chrome`). In their Chrome the same code means the check is waiting for them in that tab. `--mode watch` does not

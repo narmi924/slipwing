@@ -1,12 +1,10 @@
-<h1 align="center">Slipwing</h1>
+<h1 align="center"><img src="assets/slipwing.png" width="72" align="absmiddle" alt=""> Slipwing</h1>
 
-<p align="center"><img src="assets/slipwing.png" width="120" alt=""></p>
-
-<p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://github.com/narmi924/slipwing/stargazers"><img src="https://img.shields.io/github/stars/narmi924/slipwing?style=flat&logo=github&logoColor=5a2a1c&label=Star&labelColor=F0DEC8&color=C64A2F" height="26" align="absmiddle" alt="GitHub 星标"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
 Slipwing 是基于 [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) 和
 [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) 独立制作的 Windows 版本。它把你的桌面软件和浏览器交给
-AI agent，鼠标留给你。
+AI agent，鼠标留给你。只支持 Windows；macOS 和 Linux 请用官方的 agent-desktop 和 agent-browser。
 
 https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
@@ -26,7 +24,7 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
 ## 快速开始
 
-需要 Windows 10 或 11（x64），以及 [Node.js](https://nodejs.org) 22 或更新版本。在 PowerShell 里运行：
+需要 Windows 10 或 11（x64），以及 [Node.js](https://nodejs.org) 22.13 或更新版本。在 PowerShell 里运行：
 
 ```powershell
 npm install -g slipwing --allow-scripts=slipwing
@@ -37,6 +35,8 @@ npm install -g slipwing --allow-scripts=slipwing
 > 用 slipwing 真人模式在 VS Code 窗口里翻代码、上下滚动，摸鱼 20 分钟，我按 Esc 就停，别用代理鼠标用默认鼠标就行。
 
 > 用 slipwing 把我小红书创作中心这周每篇笔记的阅读、点赞、收藏整理成一张表给我，不要影响我前台工作。
+
+哪里不对时运行 `slipwing doctor`，它会查一遍这台电脑，每个问题给一条能直接运行的命令。
 
 也可以把下面这段直接发给 agent：
 
@@ -49,7 +49,7 @@ npm install -g slipwing --allow-scripts=slipwing
 - **用你自己的 Chrome：** 在 `chrome://inspect/#remote-debugging` 打开远程调试，只做一次。之后每次重启 Chrome，第一次连接时 Chrome 会请你点一下允许。
 - **接进别的 MCP 客户端**（[Glama 页面](https://glama.ai/mcp/servers/narmi924/slipwing)）：
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
-- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22 时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
+- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22.13 或更新版本时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
 - **你的数据** 都在 `%USERPROFILE%\.agent-desktop`：动作、偏好、任务记录。删掉这个文件夹就回到初始状态。
 - **卸载：** 先运行 `slipwing setup --remove`，再运行 `npm uninstall -g slipwing`。
 
@@ -68,6 +68,16 @@ npm install -g slipwing --allow-scripts=slipwing
 | “导出完了就上传” | 等那个窗口或文件出现，再跑上传 |
 | “这个项目以后都……” | 记住这个项目文件夹用哪种做法 |
 
+软件不在眼前时能做什么，在 Windows 11 上实测：
+
+| 软件的窗口 | 有控件的软件 | 自绘界面的软件 |
+|---|---|---|
+| 被别的窗口盖住 | 读、点、填 | 读画面；软件接受时字也能送进去，比如微信 4.2 |
+| 最小化 | 一样：在你的窗口后面打开，做完再最小化回去 | 一样能读画面 |
+| 关到托盘 | 先从托盘打开 | 先从托盘打开 |
+
+网页在一个不出现在屏幕上的浏览器里做，不受这些影响。
+
 ## 为什么做
 
 我在自己干活的 Windows 电脑上用写代码的 agent，想让它们在浏览器和桌面软件里替我跑腿，又不抢我的鼠标。Vercel 的这两个工具是对的起点，我就在它们上面补齐了我需要的部分。
@@ -78,6 +88,9 @@ npm install -g slipwing --allow-scripts=slipwing
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP)、[Hybrid Computer Use](https://github.com/microsoft/Hybrid-Computer-Use) | 读 UI 自动化，通过 MCP 什么模型都能用 | 点击和打字用的是真的鼠标键盘 |
 | [agent-desktop](https://github.com/vercel-labs/agent-desktop)、[agent-browser](https://github.com/vercel-labs/agent-browser) | 通过 UI 自动化和 Chrome 调试协议在后台操作 | 一件事不能同时用上两个；在 Windows 上打字、拖拽、右键都要占屏幕；后台操作可能把窗口拉到前台（[#567](https://github.com/vercel-labs/agent-desktop/issues/567)） |
 | [Sidehand](https://github.com/Blue-B/sidehand) | 不动你前台的窗口，任何 MCP 客户端都能用，桌面软件上很快 | 网页只能通过浏览器窗口操作，后台选不了 `<select>` 下拉框，做过的事存不下来 |
+| [Cua Driver](https://github.com/trycua/cua) | Windows、macOS、Linux 都能在后台操作原生软件和 Chrome，用 UI 自动化、窗口消息和 Chrome 调试协议 | 文档里没写存下来的任务，也没写等窗口、等文件 |
+| [Magpie Browser](https://github.com/yetone/magpie)、[ego lite](https://github.com/citrolabs/ego-lite) | 通过扩展用你的浏览器（Magpie），或者用它自带的浏览器（ego lite），带着你的登录在后台做 | 只能操作网页，不能操作桌面软件；ego lite 的 Windows 版还是测试版 |
+| [Anode](https://github.com/skulitom/Anode) | 给 agent 单开一个 Windows 会话，有自己的指针和焦点 | 要 Windows 专业版、企业版或教育版，家庭版用不了 |
 
 ## 比官方多了什么
 

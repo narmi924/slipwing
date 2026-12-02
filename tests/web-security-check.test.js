@@ -34,7 +34,7 @@ test('a page that is the site at once costs one look and returns what open saw',
 test('a check the site lets the browser through goes on and returns the site', async () => {
   const { web, calls } = checkedPage(2);
   assert.deepEqual(await web.open('https://hackathons.example/'), { url: 'https://hackathons.example/home', title: 'Hackathons' });
-  assert.equal(calls.filter(c => c.startsWith('eval')).length, 3);
+  assert.equal(calls.filter(c => c.startsWith('eval')).length, 4, 'three looks at the check, then one at the site for a sign-in page');
 });
 
 test('a check that never lets the browser through stops the run and points to the user\'s Chrome', async () => {

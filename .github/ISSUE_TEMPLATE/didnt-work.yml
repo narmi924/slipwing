@@ -26,8 +26,8 @@ body:
   - type: textarea
     id: version
     attributes:
-      label: Output of `slipwing --version`
-      render: json
+      label: Output of `slipwing doctor` / `slipwing doctor` 的输出
+      render: text
     validations:
       required: true
   - type: dropdown

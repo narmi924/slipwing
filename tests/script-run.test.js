@@ -283,7 +283,9 @@ test('desktop steps find the window by name and the control by name, and text go
   assert.equal(data.warnings, undefined, 'a click has nothing to read back, so it is not reported as unconfirmed');
   assert.equal(tools.calls.filter(c => c.words[0] === 'list-windows').length, 3,
     'the window is looked up once per script; the click reads the list before and after to see what it opened');
-  await assert.rejects(tools.run(`await desktop.read('chrome');`), { code: 'WINDOW_NOT_FOUND' });
+  await tools.run(`await desktop.read('chrome');`);
+  assert.ok(tools.calls.at(-1).words.includes('w-2'), 'a minimized window is read when no open window matches');
+  await assert.rejects(tools.run(`await desktop.read('excel');`), { code: 'WINDOW_NOT_FOUND' });
   assert.equal((await tools.run(`return await desktop.waitText('notepad', '共 3');`)).result, '共 3 行');
 });
 
