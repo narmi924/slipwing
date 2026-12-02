@@ -1,12 +1,10 @@
-<h1 align="center">Slipwing</h1>
+<h1 align="center"><img src="assets/slipwing.png" width="72" align="absmiddle" alt=""> Slipwing</h1>
 
-<p align="center"><img src="assets/slipwing.png" width="120" alt=""></p>
-
-<p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://github.com/narmi924/slipwing/stargazers"><img src="https://img.shields.io/github/stars/narmi924/slipwing?style=flat&logo=github&logoColor=5a2a1c&label=Star&labelColor=F0DEC8&color=C64A2F" height="26" align="absmiddle" alt="GitHub 星标"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
 Slipwing 是基于 [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) 和
 [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) 独立制作的 Windows 版本。它把你的桌面软件和浏览器交给
-AI agent，鼠标留给你。只支持 Windows；macOS 和 Linux 请用官方的这两个。
+AI agent，鼠标留给你。只支持 Windows；macOS 和 Linux 请用官方的 agent-desktop 和 agent-browser。
 
 https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
@@ -51,7 +49,7 @@ npm install -g slipwing --allow-scripts=slipwing
 - **用你自己的 Chrome：** 在 `chrome://inspect/#remote-debugging` 打开远程调试，只做一次。之后每次重启 Chrome，第一次连接时 Chrome 会请你点一下允许。
 - **接进别的 MCP 客户端**（[Glama 页面](https://glama.ai/mcp/servers/narmi924/slipwing)）：
   `{ "mcpServers": { "slipwing": { "command": "cmd", "args": ["/c", "slipwing", "mcp"] } } }`
-- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22 时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
+- **在 WSL 里用：** 装在 Windows 上就行。WSL 里有 Node.js 22.13 或更新版本时，直接运行 `slipwing`，它会交给 Windows 那边执行，设置和动作跟 Windows 共用。在 WSL 里运行一次 `slipwing skill --install`，WSL 里的 Claude Code 和 Codex 就能用；MCP 客户端的 command 写 `slipwing`，args 写 `["mcp"]`。
 - **你的数据** 都在 `%USERPROFILE%\.agent-desktop`：动作、偏好、任务记录。删掉这个文件夹就回到初始状态。
 - **卸载：** 先运行 `slipwing setup --remove`，再运行 `npm uninstall -g slipwing`。
 
@@ -92,7 +90,7 @@ npm install -g slipwing --allow-scripts=slipwing
 | [Sidehand](https://github.com/Blue-B/sidehand) | 不动你前台的窗口，任何 MCP 客户端都能用，桌面软件上很快 | 网页只能通过浏览器窗口操作，后台选不了 `<select>` 下拉框，做过的事存不下来 |
 | [Cua Driver](https://github.com/trycua/cua) | Windows、macOS、Linux 都能在后台操作原生软件和 Chrome，用 UI 自动化、窗口消息和 Chrome 调试协议 | 文档里没写存下来的任务，也没写等窗口、等文件 |
 | [Magpie Browser](https://github.com/yetone/magpie)、[ego lite](https://github.com/citrolabs/ego-lite) | 通过扩展用你的浏览器（Magpie），或者用它自带的浏览器（ego lite），带着你的登录在后台做 | 只能操作网页，不能操作桌面软件；ego lite 的 Windows 版还是测试版 |
-| [Anode](https://github.com/skulitom/Anode)、WorkBuddy 的电脑操控 | 给 agent 单开一个 Windows 会话，有自己的指针和焦点 | 要 Windows 专业版、企业版或教育版；家庭版上 WorkBuddy 只能占前台操作 |
+| [Anode](https://github.com/skulitom/Anode) | 给 agent 单开一个 Windows 会话，有自己的指针和焦点 | 要 Windows 专业版、企业版或教育版，家庭版用不了 |
 
 ## 比官方多了什么
 
