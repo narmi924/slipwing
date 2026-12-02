@@ -6,7 +6,7 @@
 
 Slipwing is an independent Windows build of [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop)
 and [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser). It hands your AI agent your desktop apps
-and your browser, and leaves you the mouse.
+and your browser, and leaves you the mouse. It runs on Windows only; on macOS and Linux, use the official two.
 
 https://github.com/user-attachments/assets/0c41c611-6209-4656-8929-49ed5464d110
 
@@ -85,6 +85,16 @@ Tell your agent what you want. These words change how it works:
 | "when the export finishes, upload it" | waits for that window or file, then runs the upload |
 | "from now on in this project …" | remembers the way of working for that folder |
 
+What works while the app is out of sight, tested on Windows 11:
+
+| The app's window | App with controls | App that draws its own interface |
+|---|---|---|
+| behind other windows | reads, clicks, fills | reads the picture; typing goes in where the app takes it, such as WeChat 4.2 |
+| minimized | the same: it opens behind your windows and is minimized again at the end | reads the picture the same way |
+| closed to the tray | open it from the tray first | open it from the tray first |
+
+Web pages run in a browser with no window on your screen, so none of this applies to them.
+
 ## Why Slipwing
 
 I run coding agents on the Windows PC I work on, and I wanted them to run errands in my browser and desktop apps
@@ -96,6 +106,9 @@ without taking my mouse. Vercel's two tools were the right base, so I built on t
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP), [Hybrid Computer Use](https://github.com/microsoft/Hybrid-Computer-Use) | read UI Automation, any model through MCP | click and type with the real mouse and keyboard |
 | [agent-desktop](https://github.com/vercel-labs/agent-desktop), [agent-browser](https://github.com/vercel-labs/agent-browser) | background actions through UI Automation and the Chrome DevTools Protocol | no task that spans both; on Windows, typing, drag and right-click need the screen; background actions can pull a window to the front ([#567](https://github.com/vercel-labs/agent-desktop/issues/567)) |
 | [Sidehand](https://github.com/Blue-B/sidehand) | leaves your window in front, works with any MCP client, fast on desktop apps | web pages only through the browser window, no `<select>` in the background, no saved tasks |
+| [Cua Driver](https://github.com/trycua/cua) | native apps and Chrome in the background on Windows, macOS and Linux, through UI Automation, window messages and the DevTools protocol | its docs describe no saved tasks and no waiting for a window or file |
+| [Magpie Browser](https://github.com/yetone/magpie), [ego lite](https://github.com/citrolabs/ego-lite) | your browser through an extension (Magpie) or a browser of its own (ego lite), with your sign-ins, in the background | web pages only, no desktop apps; ego lite on Windows is a beta |
+| [Anode](https://github.com/skulitom/Anode), WorkBuddy computer use | a second Windows session for the agent, with its own pointer and focus | Windows Pro, Enterprise or Education; on Windows Home, WorkBuddy works only in the foreground |
 
 ## What it adds to the Vercel tools
 

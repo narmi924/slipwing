@@ -6,7 +6,7 @@
 
 Slipwing 是基于 [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop) 和
 [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) 独立制作的 Windows 版本。它把你的桌面软件和浏览器交给
-AI agent，鼠标留给你。
+AI agent，鼠标留给你。只支持 Windows；macOS 和 Linux 请用官方的这两个。
 
 https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
@@ -70,6 +70,16 @@ npm install -g slipwing --allow-scripts=slipwing
 | “导出完了就上传” | 等那个窗口或文件出现，再跑上传 |
 | “这个项目以后都……” | 记住这个项目文件夹用哪种做法 |
 
+软件不在眼前时能做什么，在 Windows 11 上实测：
+
+| 软件的窗口 | 有控件的软件 | 自绘界面的软件 |
+|---|---|---|
+| 被别的窗口盖住 | 读、点、填 | 读画面；软件接受时字也能送进去，比如微信 4.2 |
+| 最小化 | 一样：在你的窗口后面打开，做完再最小化回去 | 一样能读画面 |
+| 关到托盘 | 先从托盘打开 | 先从托盘打开 |
+
+网页在一个不出现在屏幕上的浏览器里做，不受这些影响。
+
 ## 为什么做
 
 我在自己干活的 Windows 电脑上用写代码的 agent，想让它们在浏览器和桌面软件里替我跑腿，又不抢我的鼠标。Vercel 的这两个工具是对的起点，我就在它们上面补齐了我需要的部分。
@@ -80,6 +90,9 @@ npm install -g slipwing --allow-scripts=slipwing
 | [Windows-MCP](https://github.com/CursorTouch/Windows-MCP)、[Hybrid Computer Use](https://github.com/microsoft/Hybrid-Computer-Use) | 读 UI 自动化，通过 MCP 什么模型都能用 | 点击和打字用的是真的鼠标键盘 |
 | [agent-desktop](https://github.com/vercel-labs/agent-desktop)、[agent-browser](https://github.com/vercel-labs/agent-browser) | 通过 UI 自动化和 Chrome 调试协议在后台操作 | 一件事不能同时用上两个；在 Windows 上打字、拖拽、右键都要占屏幕；后台操作可能把窗口拉到前台（[#567](https://github.com/vercel-labs/agent-desktop/issues/567)） |
 | [Sidehand](https://github.com/Blue-B/sidehand) | 不动你前台的窗口，任何 MCP 客户端都能用，桌面软件上很快 | 网页只能通过浏览器窗口操作，后台选不了 `<select>` 下拉框，做过的事存不下来 |
+| [Cua Driver](https://github.com/trycua/cua) | Windows、macOS、Linux 都能在后台操作原生软件和 Chrome，用 UI 自动化、窗口消息和 Chrome 调试协议 | 文档里没写存下来的任务，也没写等窗口、等文件 |
+| [Magpie Browser](https://github.com/yetone/magpie)、[ego lite](https://github.com/citrolabs/ego-lite) | 通过扩展用你的浏览器（Magpie），或者用它自带的浏览器（ego lite），带着你的登录在后台做 | 只能操作网页，不能操作桌面软件；ego lite 的 Windows 版还是测试版 |
+| [Anode](https://github.com/skulitom/Anode)、WorkBuddy 的电脑操控 | 给 agent 单开一个 Windows 会话，有自己的指针和焦点 | 要 Windows 专业版、企业版或教育版；家庭版上 WorkBuddy 只能占前台操作 |
 
 ## 比官方多了什么
 
