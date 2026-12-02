@@ -91,7 +91,7 @@ $manifest = [ordered]@{
     homepage = $repoUrl + '#readme'
     keywords = @('windows', 'ai-agent', 'computer-use', 'desktop-automation', 'browser-automation', 'ui-automation', 'mcp', 'agent-skills')
     bin = @{ slipwing = 'bin/workflow.js' }
-    engines = @{ node = '>=22' }
+    engines = @{ node = '>=22.13' }
     os = @('win32')
     cpu = @('x64')
     scripts = @{ postinstall = 'node bin/workflow.js skill --install' }

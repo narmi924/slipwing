@@ -9,6 +9,9 @@ Use `slipwing run` for one script across web pages and desktop apps. It reads co
 free and types under input methods such as Microsoft Pinyin. For individual commands, invoke the bundled
 agent-desktop as `slipwing desktop` and agent-browser as `slipwing browser`, including when following their built-in help.
 
+When the first command fails over the install (a program not found, Node.js too old, the background browser missing),
+run `slipwing doctor` and tell the user each line marked `fix` or `要处理` with the command under it.
+
 An agent without a shell starts `slipwing mcp` as an MCP server over stdio: the same work as tools (`workflow_run`,
 `workflow_job`, ...), and its `workflow_guide` says which tool each command below is.
 

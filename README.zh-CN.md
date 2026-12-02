@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/ba7ed6d3-b4db-4920-818d-1e4c7708f7d1
 
 ## 快速开始
 
-需要 Windows 10 或 11（x64），以及 [Node.js](https://nodejs.org) 22 或更新版本。在 PowerShell 里运行：
+需要 Windows 10 或 11（x64），以及 [Node.js](https://nodejs.org) 22.13 或更新版本。在 PowerShell 里运行：
 
 ```powershell
 npm install -g slipwing --allow-scripts=slipwing
@@ -37,6 +37,8 @@ npm install -g slipwing --allow-scripts=slipwing
 > 用 slipwing 真人模式在 VS Code 窗口里翻代码、上下滚动，摸鱼 20 分钟，我按 Esc 就停，别用代理鼠标用默认鼠标就行。
 
 > 用 slipwing 把我小红书创作中心这周每篇笔记的阅读、点赞、收藏整理成一张表给我，不要影响我前台工作。
+
+哪里不对时运行 `slipwing doctor`，它会查一遍这台电脑，每个问题给一条能直接运行的命令。
 
 也可以把下面这段直接发给 agent：
 

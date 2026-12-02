@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/0c41c611-6209-4656-8929-49ed5464d110
 
 ## Quick start
 
-Windows 10 or 11 (x64) with [Node.js](https://nodejs.org) 22 or later. In PowerShell:
+Windows 10 or 11 (x64) with [Node.js](https://nodejs.org) 22.13 or later. In PowerShell:
 
 ```powershell
 npm install -g slipwing --allow-scripts=slipwing
@@ -49,6 +49,8 @@ try these:
 
 > Use slipwing to put the views, likes and saves of each of my posts this week in my Xiaohongshu Creator Center into a
 > table for me. Don't get in the way of what I'm doing.
+
+If something does not work, `slipwing doctor` checks this PC and prints one command for each problem it finds.
 
 Or paste this to your agent:
 

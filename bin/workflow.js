@@ -15,7 +15,7 @@ const { choosePage } = require('../lib/page-choice');
 const { typePage } = require('../lib/page-input');
 const { wheelPage, pointerPage, physicalPointer } = require('../lib/page-pointer');
 const { recordStep, readSteps } = require('../lib/flow-record');
-const { connect, disconnect, webPerform, withRoute, chromeFlags } = require('../lib/web-page');
+const { connect, disconnect, webPerform, withRoute, chromeFlags, savedRoute } = require('../lib/web-page');
 const { runScript, api } = require('../lib/script-run');
 const { foregroundInterruption } = require('../lib/script-call');
 const { space, spaceFlags } = require('../lib/space');
@@ -31,7 +31,8 @@ const prefs = require('../lib/prefs');
 const { COMMAND_OPTIONS, POSITIONAL_COMMANDS, parseOptions } = require('../lib/cli-options');
 const mcp = require('../lib/mcp-server');
 const skill = require('../lib/skill-command');
-const { versionReport } = require('../lib/bundle-version');
+const { versionReport, bundle } = require('../lib/bundle-version');
+const doctor = require('../lib/doctor');
 const { errorCode } = require('../lib/error-code');
 const wsl = require('../lib/wsl');
 
@@ -43,6 +44,7 @@ const wsl = require('../lib/wsl');
 const BACKGROUND_SESSION = 'agent-desktop-background';
 
 const usage = [
+  'slipwing doctor [--json] [--offline]   (checks this computer for what Slipwing needs and prints what to fix, one command per problem; paste its output into an issue)',
   'slipwing --version   (the version of this bundle, and for each program the installed version and the official release it is built on)',
   'slipwing desktop ARGS... | slipwing browser ARGS...   (run the bundled agent-desktop or agent-browser command, including --help)',
   'slipwing connect [--cdp URL]   (once: lets page commands use your running Chrome without taking the foreground)',
@@ -314,8 +316,10 @@ async function main() {
     return;
   }
   if (args.includes('--help')) { console.log(usage); return; }
+  // Before the Node.js check: the people with an old Node.js are the ones who need it most.
+  if (args[0] === 'doctor') { process.exitCode = await doctorCommand(args.slice(1)); return; }
   if (args[0] === '--version') { console.log(JSON.stringify({ ok: true, data: versionReport({ nativeBinary: nativeBinary(), browserBinary: optionalBrowserBinary() }) })); return; }
-  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('The workflow commands require Node.js 22 or later.');
+  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('The workflow commands require Node.js 22.13 or later. slipwing doctor lists what else needs attention.');
   const command = args.shift();
   if (!Object.hasOwn(COMMAND_OPTIONS, command)) throw invalid(usage);
   if (command === 'mcp') { await mcp.serve({ workflowPath: __filename }); return; }
@@ -344,6 +348,20 @@ async function main() {
   if (process.env.AGENT_DESKTOP_RECORD) recordStep(process.env.AGENT_DESKTOP_RECORD, command, values);
   console.log(JSON.stringify({ ok: true, data }));
   if (command === 'run' || command === 'routine' || command === 'job') leave(0);
+}
+
+/** slipwing doctor: plain lines for a person by default, {ok, data} with --json; exit code 1 when something needs fixing. */
+async function doctorCommand(args) {
+  const { values } = parseArgs({ args, options: parseOptions('doctor') });
+  const lang = doctor.language();
+  const place = (variable, path) => ({ path, ...(process.env[variable] ? { custom: variable } : {}) });
+  const report = await doctor.diagnose(doctor.computer({
+    desktop: place('AGENT_DESKTOP_BIN', nativeBinary()), browser: place('AGENT_BROWSER_BIN', optionalBrowserBinary()),
+    current: bundle().version, offline: Boolean(values.offline), savedRoute,
+    agents: () => agentSetup.setup([], { list: true }).agents,
+  }), lang);
+  console.log(values.json ? JSON.stringify({ ok: true, data: report }) : doctor.render(report, lang));
+  return report.ok ? 0 : 1;
 }
 
 function nativeBinary() {
