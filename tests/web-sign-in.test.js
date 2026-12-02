@@ -75,6 +75,9 @@ test('a sign-in page is a password field on show, a move to a sign-in address, o
   assert.equal(inPage('https://github.com/settings/profile', { at: 'https://github.com/login?return_to=x' }), 'address');
   assert.equal(inPage('https://mail.example.com/', { at: 'https://accounts.example.com/v3/signin' }), 'address');
   assert.equal(inPage('https://creator.xiaohongshu.com/', { at: 'https://creator.xiaohongshu.com/login' }), 'address');
+  assert.equal(inPage('https://app.example.com/', { at: 'https://login.example.net/oauth2/authorize' }), 'address');
+  assert.equal(inPage('https://forum.example/admin', { at: 'https://forum.example/wp-login.php?redirect_to=x' }), 'address');
+  assert.equal(inPage('https://shop.example/orders', { at: 'https://shop.example/Account/SignIn' }), 'address');
   assert.equal(inPage('https://example.com/', { at: 'https://example.com/', password: true }), 'password');
   assert.equal(inPage('https://www.example.cn/', { at: 'https://www.example.cn/', dialogs: ['扫码登录 手机号登录'] }), 'dialog');
   assert.equal(inPage('https://shop.example/', { at: 'https://shop.example/', dialogs: ['Log in to continue'] }), 'dialog');
@@ -85,6 +88,12 @@ test('ordinary pages are not taken for sign-in pages', () => {
   assert.equal(inPage('https://github.com', { at: 'https://github.com/' }), '');
   assert.equal(inPage('https://example.com/login', { at: 'https://example.com/login' }), '', 'a sign-in address that was asked for is the page the script wanted');
   assert.equal(inPage('https://blog.example/', { at: 'https://blog.example/authors/wang' }), '', 'authors is not auth');
+  assert.equal(inPage('https://example.com/auth-guide', { at: 'https://www.example.com/auth-guide' }), '', 'a guide about auth, moved to www');
+  assert.equal(inPage('https://docs.example.com/docs/oauth', { at: 'https://docs.example.com/en/docs/oauth' }), '', 'a page about OAuth, moved under a language');
+  assert.equal(inPage('https://docs.example.com/docs/sso', { at: 'https://docs.example.com/en/docs/sso' }), '', 'the address asked for already named sso');
+  assert.equal(inPage('https://shop.example/', { at: 'https://shop.example/account/orders' }), '', 'an account page that opened is signed in');
+  assert.equal(inPage('https://blog.example/posts/passport-renewal', { at: 'https://www.blog.example/posts/passport-renewal' }), '', 'passport inside a title');
+  assert.equal(inPage('https://auth.example.com/docs', { at: 'https://auth.example.com/en/docs' }), '', 'the host asked for already named auth');
   assert.equal(inPage('https://blog.example/', { at: 'https://blog.example/', hiddenPassword: true }), '');
   assert.equal(inPage('https://shop.example/', { at: 'https://shop.example/', dialogs: ['A design in progress', 'Cookies: accept all'] }), '');
 });
