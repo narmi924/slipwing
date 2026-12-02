@@ -99,7 +99,7 @@ function fakeDesktop(answers) {
 test('desktop.drop hands absolute files and the control ref to drop-files, without the real mouse', async () => {
   const tools = fakeDesktop({ 'drop-files': { details: { effect: 'copy' }, disposition: { delivery: 'delivered_unverified' } } });
   const reply = await tools.run('return await desktop.drop("w-1", ["clip.mp4"], "@s1:e2");');
-  const sent = tools.calls[0];
+  const sent = tools.calls.find(args => args[0] !== 'list-windows');
   assert.equal(sent[0], 'drop-files');
   assert.ok(require('node:path').isAbsolute(sent[1]));
   assert.deepEqual(sent.slice(2), ['--ref', '@s1:e2']);

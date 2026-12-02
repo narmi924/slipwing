@@ -40,7 +40,10 @@ slipwing desktop snapshot --window-id w-1234 -i --compact --since s8f3k2p9
 - A changed interface makes old refs stale: on `STALE_REF` take a new `snapshot`. Two identical controls give
   `AMBIGUOUS_TARGET`.
 - Chromium and Electron apps show little right after they open: read again with `--timeout-ms 15000`.
-- A minimized window cannot be operated: `slipwing desktop restore --app NAME` first.
+- A minimized window works in a `run` script: a background click, fill, drop or picture read opens it behind the other
+  windows, without taking the front, and the script minimizes it again when it ends; reading its controls leaves it
+  minimized. A single `slipwing desktop` command does not do this. An app closed to the tray (its window hidden, not
+  minimized) is not listed: ask the user to open it from the tray.
 - `disposition.delivery` of a single command: `delivered_verified` took effect, `delivered_unverified` was sent but not
   confirmed, `not_delivered` was not sent. Retry directly only when `disposition.retry` is `safe`.
 - An action that should produce a file: add `--expect-file PATH` and read `data.receipt.verified`.
