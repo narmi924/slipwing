@@ -145,7 +145,9 @@ menu. Read the current state before resuming the interrupted step.
   text the window shows that no control holds (`the window shows, in no control: "Saved C301"`), which is often where
   an app puts its result. Without that, read the window or `waitText` before calling a step failed, and never repeat a
   final step on `no control changed` alone.
-- `data.warnings` lists actions the app did not confirm; read again to check them.
+- `data.warnings` lists actions the app did not confirm; read again to check them. A warning that a site "shows a sign-in
+  page" says which browser to switch to: pass it on to the user and ask, instead of only reporting that it is not signed in.
+  Never sign in for the user (`chrome.md`).
 - A failed step stops the script; `step` names it and `scene` shows the window or page after it. Continue from `scene`.
 - A refusal or failure prints `{"ok": false, "error": "what happened", "code": "...", ...}` with exit code 1. The codes
   to act on: `FINAL_NOT_ALLOWED`, `INPUT_NOT_ALLOWED` (nothing was sent; ask), `INPUT_BUSY` (another task has the mouse and

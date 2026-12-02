@@ -415,6 +415,7 @@ function scriptRunner({ session, chrome, space: own, 'timeout-ms': wait = '12000
     browser: optionalBrowserBinary(), native: nativeBinary(), timeout, flow: perform, allowInput, allowFinal, startPace: pace, screen,
     screenNote: screenNote({ screen, space: own, session }),
     flags, lease: pageLease(flags, { own: !own && !chrome && !session }), liveTab: Boolean(chrome),
+    browserKind: own ? { kind: 'space' } : chrome ? { kind: 'chrome' } : session ? { kind: 'session', name: session } : { kind: 'clean' },
     env: chrome ? { ...process.env, AGENT_BROWSER_IDLE_TIMEOUT_MS: '0' } : process.env, ...extra,
   });
 }
