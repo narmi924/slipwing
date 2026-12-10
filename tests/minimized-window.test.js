@@ -117,10 +117,11 @@ test('at a human pace the window is brought forward instead of opened behind', a
   assert.ok(tools.calls.some(args => args[0] === '--headed' && args.includes('focus-window')));
 });
 
-test('an open window of the same name is preferred over a minimized one', async () => {
+test('a minimized window counts when a name matches several, and a whole title picks the one that has it', async () => {
   const tools = minimizedWindow({ other: [{ id: 'w-6', app_name: 'Shop.exe', title: '登记 副本', visible: true, minimized: false }] });
+  await assert.rejects(tools.run(`await desktop.read('Shop');`), err => err.code === 'AMBIGUOUS_TARGET' && /w-5 "登记" \(minimized\), w-6 "登记 副本"/.test(err.message));
   await tools.run(`await desktop.read('登记');`);
-  assert.ok(tools.calls.find(args => args[0] === 'snapshot').includes('w-6'));
+  assert.ok(tools.calls.find(args => args[0] === 'snapshot').includes('w-5'));
 });
 
 test('the window helper gets the handle from the window id and reads its one line of JSON', async () => {
