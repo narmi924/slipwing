@@ -365,7 +365,84 @@ test('desktop.apps lists installed apps and desktop.launch opens one and reports
   const data = await tools.run(`return [await desktop.apps('计算'), await desktop.launch('计算器', { args: ['-x'] })];`);
   assert.equal(data.result[0][0].kind, 'packaged');
   assert.deepEqual(data.result[1], { app: 'CalculatorApp.exe', pid: 14720, window: 'w-7', title: '计算器' });
-  assert.deepEqual(tools.calls.map(c => c.words.join(' ')), ['list-apps --installed --app 计算', 'launch 计算器 --arg=-x']);
+  assert.deepEqual(tools.calls.map(c => c.words.join(' ')), ['list-apps --installed --app 计算', 'list-windows', 'launch 计算器 --arg=-x']);
+});
+
+test('a launch that reports no window finds it among the windows that opened, or says why it cannot', async () => {
+  const NOTEPAD = (id, title, pid = 30964) => ({ id, app_name: 'Notepad.exe', title, pid, visible: true });
+  const launch = (before, after) => {
+    let launched = false;
+    return fakeTools({
+      'desktop list-windows': () => (launched ? after : before),
+      'desktop launch': () => { launched = true; return { app: 'Notepad.exe', pid: 30964, suggestion: 'The launched process is running and showed no window within the wait.' }; },
+    });
+  };
+
+  const opened = launch([NOTEPAD('w-1', 'settings.json - Notepad')], [NOTEPAD('w-1', 'settings.json - Notepad'), NOTEPAD('w-2', '无标题 - 记事本')]);
+  const fresh = await opened.run(`return await desktop.launch('notepad');`);
+  assert.deepEqual(fresh.result, { app: 'Notepad.exe', pid: 30964, window: 'w-2', title: '无标题 - 记事本' });
+  assert.match(fresh.steps[0], /w-2 is the one window of Notepad\.exe that opened during it/);
+
+  const alone = launch([NOTEPAD('w-1', 'a.txt - 记事本')], [NOTEPAD('w-1', '无标题 - 记事本')]);
+  assert.equal((await alone.run(`return (await desktop.launch('notepad')).window;`)).result, 'w-1', 'the one window of an app that was already running');
+
+  const several = [NOTEPAD('w-1', 'a.txt - 记事本'), NOTEPAD('w-3', 'b.txt - 记事本')];
+  const undecided = await launch(several, several).run(`return await desktop.launch('notepad');`);
+  assert.equal(undecided.result.window, null);
+  assert.match(undecided.result.reason, /already running with 2 windows/);
+  assert.deepEqual(undecided.result.windows, [{ id: 'w-1', title: 'a.txt - 记事本' }, { id: 'w-3', title: 'b.txt - 记事本' }]);
+  assert.match(undecided.warnings[0], /did not tell which window/);
+
+  const none = await launch([], []).run(`return await desktop.launch('notepad');`);
+  assert.equal(none.result.reason, 'The launched process is running and showed no window within the wait.');
+  await assert.rejects(launch([], []).run(`const w = await desktop.launch('notepad'); await desktop.read(w.window);`),
+    err => err.code === 'WINDOW_NOT_FOUND' && /No window was given/.test(err.message));
+});
+
+test('a name that matches several windows is refused with each of them, and the launched one is marked', async () => {
+  let launched = false;
+  const tools = fakeTools({
+    'desktop list-windows': () => [
+      { id: 'w-1', app_name: 'Notepad.exe', title: 'settings.json - Notepad' },
+      ...(launched ? [{ id: 'w-7', app_name: 'Notepad.exe', title: '记事本' }] : []),
+      { id: 'w-9', app_name: 'Notepad.exe', title: '笔记.txt - Notepad', minimized: true },
+    ],
+    'desktop launch': () => { launched = true; return { app: 'Notepad.exe', pid: 1, window: { id: 'w-7', title: '记事本' } }; },
+    'desktop snapshot': WINDOW,
+  });
+  await assert.rejects(tools.run(`const w = await desktop.launch('notepad'); await desktop.read(w.app);`), err => {
+    assert.equal(err.code, 'AMBIGUOUS_TARGET');
+    assert.match(err.message, /3 windows match "Notepad\.exe": w-1 "settings\.json - Notepad", w-7 "记事本" \(opened by desktop\.launch\), w-9 "笔记\.txt - Notepad" \(minimized\)/);
+    assert.deepEqual(err.details.candidates.map(c => [c.id, c.minimized, c.launched]), [['w-1', false, false], ['w-7', false, true], ['w-9', true, false]]);
+    return true;
+  });
+  await tools.run(`await desktop.read('记事本');`);
+  assert.ok(tools.calls.at(-1).words.includes('w-7'), 'a whole title picks the one window that has it');
+});
+
+test('a read the default deadline cut short is read again with a longer one, which the window then keeps', async () => {
+  const deadlines = [];
+  const tools = fakeTools({
+    'desktop list-windows': [{ id: 'w-4', app_name: 'explorer.exe', title: '下载' }],
+    'desktop snapshot': words => {
+      const at = words.indexOf('--timeout-ms');
+      deadlines.push(at < 0 ? 'default' : words[at + 1]);
+      return { ...WINDOW, complete: at >= 0 };
+    },
+  });
+  const data = await tools.run(`await desktop.read('下载'); return await desktop.read('下载', { all: true });`);
+  assert.deepEqual(deadlines, ['default', '15000', '15000']);
+  assert.match(data.steps[0], /the first read was cut short; read again with a 15 s deadline/);
+  assert.doesNotMatch(data.result, /not read completely/);
+
+  const big = [];
+  const huge = fakeTools({
+    'desktop list-windows': [{ id: 'w-4', app_name: 'explorer.exe', title: '下载' }],
+    'desktop snapshot': words => { big.push(words.includes('--timeout-ms') ? 'long' : 'default'); return { ...WINDOW, complete: false }; },
+  });
+  const partial = await huge.run(`await desktop.read('下载'); return await desktop.read('下载');`);
+  assert.deepEqual(big, ['default', 'long', 'default'], 'a longer deadline that did not help is not tried again');
+  assert.match(partial.result, /not read completely/);
 });
 
 test('desktop.focused names the control that holds the keyboard, not the window around it', async () => {

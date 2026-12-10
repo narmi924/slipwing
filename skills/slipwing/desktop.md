@@ -39,6 +39,8 @@ slipwing desktop snapshot --window-id w-1234 -i --compact --since s8f3k2p9
   append with `--at end`. To only put text into a field, use `set-value`, line breaks included; no input method interferes.
 - A changed interface makes old refs stale: on `STALE_REF` take a new `snapshot`. Two identical controls give
   `AMBIGUOUS_TARGET`.
+- A `snapshot` that says `"complete": false` was cut short and leaves controls out: read again with
+  `--timeout-ms 15000`. Scripts do this by themselves.
 - Chromium and Electron apps show little right after they open: read again with `--timeout-ms 15000`.
 - A minimized window works in a `run` script: a background click, fill, drop or picture read opens it behind the other
   windows, without taking the front, and the script minimizes it again when it ends; reading its controls leaves it
