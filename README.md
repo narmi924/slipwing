@@ -49,7 +49,8 @@ try these:
 > Use slipwing to put the views, likes and saves of each of my posts this week in my Xiaohongshu Creator Center into a
 > table for me. Don't get in the way of what I'm doing.
 
-If something does not work, `slipwing doctor` checks this PC and prints one command for each problem it finds.
+If npm blocked the install script, run `slipwing skill --install` to register the skill.
+For other problems, `slipwing doctor` checks this PC and prints one command for each problem it finds.
 
 Or paste this to your agent:
 
@@ -145,6 +146,7 @@ without taking my mouse. Vercel's two tools were the right base, so I built on t
 - Send, submit, pay and delete steps wait until you agree in the chat.
 - Agents take turns on the real mouse and keyboard. Background work goes on side by side.
 - A click that may have landed is checked before another one, and work stops when Windows keeps another window in front.
+- A dialog in another document cannot confirm a click. Slipwing checks which window owns the dialog, even when both documents share a process.
 - Routines, jobs that keep running in the background, and watches that wait for a window, a line of text, a
   notification or a file.
 - Works with any agent: a guide that any agent with a shell reads from `slipwing skill`, and an MCP server for the

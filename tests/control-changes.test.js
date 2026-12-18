@@ -31,6 +31,14 @@ test('a changed control says what changed, and a value the step wrote is never p
   assert.ok(!lines.join(' ').includes('13899001234'), 'the typed phone number is not in the record');
 });
 
+test('clearing a secure field or a value the step sent keeps its previous contents out of the record', () => {
+  const lines = describeChanges({ changed: [
+    { role: 'textfield', name: 'Code', before: { value: 'private', states: ['secure'] }, after: {} },
+    { role: 'textfield', name: 'Message', before: { value: 'draft' }, after: {} },
+  ] }, { written: 'draft' });
+  assert.deepEqual(lines.map(([text]) => text), ['"Code" value changed', '"Message" value changed']);
+});
+
 test('text typed through a ref is still kept out of the record by what was written', () => {
   const [[text]] = describeChanges({ changed: [{ role: 'textfield', name: '备注', before: { value: '旧的' }, after: { value: '旧的 明天三点' } }] }, { written: ['明天三点'] });
   assert.equal(text, '"备注" value changed');
@@ -48,7 +56,8 @@ function window({ changes, delivery = 'delivered_verified' }) {
     if (args.includes('snapshot')) {
       read++;
       const since = args.includes('--since');
-      return { ...tree, snapshot_id: 's' + read, ...(since ? { changes: changes.shift() ?? { added: [], removed: [], changed: [] } } : {}) };
+      if (since) return { snapshot_id: 's' + read, changes: changes.shift() ?? { added: [], removed: [], changed: [] } };
+      return { ...tree, snapshot_id: 's' + read };
     }
     if (args[0] === 'set-value') return { disposition: { delivery } };
     return { disposition: { delivery: 'delivered_verified' } };
@@ -71,8 +80,21 @@ test('a click reports what it changed, a confirmed fill costs no read, and the n
   assert.match(done.steps[2], /desktop\.click 保存 \(1 control appeared: "确定"\)/);
   assert.ok(!done.steps.join(' ').includes('13899001234'), 'the typed value stays out of the steps');
   const since = w.calls.filter(c => c.args.includes('--since')).map(c => c.args[c.args.indexOf('--since') + 1]);
-  assert.deepEqual(since, ['s1', 's3'], 'the second click compares against a read taken after the fill, so the fill is not counted as its change');
-  assert.equal(w.reads(), 4, 'before and after each click; the fill itself reads nothing');
+  assert.deepEqual(since, ['s1', 's4'], 'the second click compares against a read taken after the fill');
+  assert.equal(w.reads(), 5, 'the first delta has no tree, so fill needs fresh refs and no read-back');
+});
+
+test('a stopped batch never claims the remaining keystrokes ran', async () => {
+  const w = window({ changes: [] });
+  let batch;
+  const call = async (binary, args, options) => {
+    if (!args.includes('batch')) return w.call(binary, args, options);
+    batch = args;
+    return { results: [{ ok: true }], completed_entries: 1, not_started_entries: 1, stopped: { reason: 'deadline' } };
+  };
+  await assert.rejects(runScript('await desktop.sequence("w-1", [{press: "tab"}, {press: "enter"}]);',
+    { native: 'desktop', call, allowInput: true, allowFinal: true }), { code: 'ACTION_BLOCKED', message: /deadline/ });
+  assert.ok(batch.includes('--stop-on-error'));
 });
 
 test('a fill the app did not confirm reports what the window shows now', async () => {

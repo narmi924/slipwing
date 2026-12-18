@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { diagnose, render, hideHome, newer } = require('../lib/doctor');
+const { expected } = require('../lib/bundle-version');
 
 const HOME = 'C:\\Users\\Wang Lei';
 const DESKTOP = HOME + '\\AppData\\Roaming\\npm\\node_modules\\slipwing\\bin\\agent-desktop-win32-x64.exe';
@@ -19,10 +20,10 @@ const BROWSER_REPORT = { checks: [
 /** A computer where everything Slipwing needs is in place; `change` replaces any probe. */
 function computer(change = {}) {
   const answers = {
-    [DESKTOP + ' --version']: { stdout: 'agent-desktop 1.4.0+slipwing.0.3.0\n' },
+    [DESKTOP + ' --version']: { stdout: 'agent-desktop ' + expected('agent-desktop') + '\n' },
     [DESKTOP + ' status']: { stdout: JSON.stringify(STATUS) },
     [DESKTOP + ' snapshot --surface taskbar --compact -i']: { stdout: JSON.stringify({ ok: true }) },
-    [BROWSER + ' --version']: { stdout: 'agent-browser 0.45.0+slipwing.0.3.0\n' },
+    [BROWSER + ' --version']: { stdout: 'agent-browser ' + expected('agent-browser') + '\n' },
     [BROWSER + ' doctor --offline --json']: { stdout: JSON.stringify(BROWSER_REPORT) },
     ...change.answers,
   };
@@ -74,6 +75,22 @@ test('a missing program is a line to fix with the command that installs it again
   assert.equal(states(report)['read-windows'], 'note', 'what depends on the missing program is skipped, not failed twice');
   assert.equal(states(report)['agent-browser'], 'ok');
   assert.equal(states(report).agents, 'ok');
+});
+
+test('an older fork or a swapped executable fails even when it still runs', async () => {
+  const report = await diagnose(computer({
+    browser: { path: BROWSER, custom: 'AGENT_BROWSER_BIN' },
+    answers: {
+      [BROWSER + ' --version']: { stdout: 'agent-browser 0.45.0+slipwing.0.3.0\n' },
+      [DESKTOP + ' --version']: { stdout: 'agent-browser ' + expected('agent-desktop') + '\n' },
+    },
+  }), 'zh');
+  assert.equal(report.ok, false);
+  assert.equal(states(report)['agent-desktop'], 'fix');
+  const line = report.checks.find(l => l.id === 'agent-browser');
+  assert.equal(line.state, 'fix');
+  assert.ok(line.text.includes(expected('agent-browser')));
+  assert.match(line.fix, /AGENT_BROWSER_BIN/);
 });
 
 test('no connected agent points to slipwing setup', async () => {

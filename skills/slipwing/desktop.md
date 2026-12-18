@@ -21,6 +21,7 @@ slipwing desktop set-value '@s8f3k2p9:e2' 'text'
 slipwing desktop snapshot --window-id w-1234 -i --compact --since s8f3k2p9
 ```
 
+- Use the same window and tree flags for `--since`. It returns a delta or `unchanged`. Run a plain snapshot to read the full tree again.
 - By default nothing comes to the front and the pointer stays put; keep it that way when you can. Prefer `set-value`,
   then `click`.
 - `type`, `double-click`, `right-click`, `focus`, `drag` and `mouse-*` need `--headed`: they bring the window forward and
@@ -58,8 +59,8 @@ only control is its title bar is read from its picture straight away.
 - Reading: `desktop.read(WINDOW)` lists the picture's text as `- text "..." [picture x,y]`; `{picture: true}` adds it for
   ordinary windows too. Reading moves nothing.
 - `desktop.click` by picture first posts the click to the window in the background: the window stays where it is and
-  the pointer stays with the user. It counts when the window then shows a change (its text, a control, or a window of
-  the same app opening, closing or changing title) and returns `{via: "picture", background: true, text, x, y}`.
+  the pointer stays with the user. A change to the chosen window's text, controls, title or directly owned popups
+  returns `{via: "picture", background: true, text, x, y}`. A different document in the same app cannot confirm a click.
   `CLICK_UNCONFIRMED` means the click may have arrived. Check the application's result, such as the saved record or
   sent message, before deciding whether another click is needed. Only a confirmed refusal of the background method
   before delivery allows a real click, which requires `--allow-input`.

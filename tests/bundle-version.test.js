@@ -7,6 +7,9 @@ const { bundle, versionReport, base } = require('../lib/bundle-version');
 test('the bundle names its own version and the official release each part is built on', () => {
   const info = bundle();
   assert.match(info.version, /^\d+\.\d+\.\d+$/);
+  const server = require('../server.json');
+  assert.equal(server.version, info.version);
+  assert.equal(server.packages.find(pkg => pkg.identifier === 'slipwing').version, info.version);
   for (const name of ['agent-desktop', 'agent-browser']) {
     const part = info.upstream[name];
     assert.match(part.repository, new RegExp('^https://github.com/vercel-labs/' + name + '$'));
@@ -24,4 +27,6 @@ test('the version report says the base as tag, commits after it and the commit',
   assert.equal(report.version, bundle().version);
   assert.equal(report['agent-desktop'].installed, undefined, 'a missing program is left out, not guessed');
   assert.match(report['agent-browser'].based_on, /^v\d+\.\d+\.\d+/);
+  assert.equal(report['agent-browser'].matches, false);
+  assert.equal(report['agent-browser'].expected, bundle().upstream['agent-browser'].tag.slice(1) + '+slipwing.' + bundle().windowsBuild);
 });
