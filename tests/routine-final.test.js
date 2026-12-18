@@ -99,12 +99,24 @@ test('while effects are watched, a click that opens a modal on the page records 
   assert.equal(quiet.calls.filter(c => c[0] === 'eval').length, 0, 'a plain run reads no dialogs');
 });
 
-test('a click that waits behind a dialog it opened ends once the dialog shows, and the window is its effect', async () => {
+test('a waiting click ignores a sibling document and a recycled owner until its own modal dialog opens', async () => {
   let opened = false;
+  let polls = 0;
+  const main = { id: 'w-1', app_name: 'a.exe', title: '登记', pid: 42, process_instance: 'doc', enabled: true };
+  const other = { ...main, id: 'w-3', title: '文档二' };
   const calls = [];
   const call = (binary, args, options = {}) => {
     calls.push(args[0]);
-    if (args[0] === 'list-windows') return Promise.resolve([{ id: 'w-1', app_name: 'a.exe', title: '登记' }, ...(opened ? [{ id: 'w-2', app_name: 'a.exe', title: '确认' }] : [])]);
+    if (args[0] === 'list-windows') {
+      if (!opened) return Promise.resolve([main, other]);
+      const unrelated = [
+        { ...other, enabled: false, title: '文档二更新' },
+        { ...main, id: 'w-4', owner_window: other.id, title: '另一个文档的对话框' },
+        { ...main, id: 'w-5', owner_window: main.id, process_instance: 'replaced', title: '新进程' },
+      ];
+      const own = ++polls >= 2 ? [{ ...main, id: 'w-2', owner_window: main.id, title: '确认' }] : [];
+      return Promise.resolve([{ ...main, enabled: false }, ...unrelated, ...own]);
+    }
     if (args[0] === 'snapshot') return Promise.resolve({ complete: true, tree: { role: 'window', name: '登记', children: [{ role: 'button', name: '保存', ref_id: '@s1:e1' }] } });
     if (args[0] === 'click') {
       setTimeout(() => { opened = true; }, 200);
@@ -121,6 +133,7 @@ test('a click that waits behind a dialog it opened ends once the dialog shows, a
   assert.equal(done.result, 'next');
   assert.ok(Date.now() - started < 5000, 'the step ended within seconds, not at the command timeout');
   assert.match(done.warnings[0], /opened "确认" and the app waits for it/);
+  assert.ok(polls >= 3, 'the unrelated windows did not end the first poll');
   assert.deepEqual(records[0].effects, [{ kind: 'window_opened', app: 'a.exe', title: '确认' }]);
 });
 

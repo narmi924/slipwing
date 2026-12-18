@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 // Records in bundle.json which official commits the two programs are built on, after a fork merged an official update.
-// Usage: node scripts/update-bundle-bases.js [--desktop-repo PATH] [--browser-repo PATH] [--remote upstream]
-// Both forks need the official remote fetched; each base is the official main their personal branch contains.
+// Usage: node scripts/update-bundle-bases.js [--check] [--desktop-repo PATH] [--browser-repo PATH] [--remote upstream]
+// Run from the packaging checkout after fetching upstream and resolving both merges.
 const { execFileSync } = require('node:child_process');
-const { readFileSync, writeFileSync } = require('node:fs');
+const { existsSync, readFileSync, writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 
 const args = process.argv.slice(2);
@@ -17,8 +17,15 @@ const remote = option('--remote', 'upstream');
 function base(fork) {
   const git = (...words) => execFileSync('git', ['-C', fork, ...words], { encoding: 'utf8' }).trim();
   const ref = remote + '/main';
-  try { git('merge-base', '--is-ancestor', ref, 'personal'); } catch {
-    throw new Error(fork + ': personal does not contain ' + ref + '; merge the official update first.');
+  if (git('ls-files', '-u')) throw new Error(fork + ' has unresolved conflicts.');
+  const parents = [git('rev-parse', 'HEAD')];
+  const merge = git('rev-parse', '--git-path', 'MERGE_HEAD');
+  if (existsSync(resolve(fork, merge))) parents.push(git('rev-parse', 'MERGE_HEAD'));
+  for (const required of [ref, 'personal']) {
+    const commit = git('rev-parse', required);
+    if (!parents.some(parent => git('merge-base', parent, commit) === commit)) {
+      throw new Error(fork + ': the checkout does not contain ' + required + '.');
+    }
   }
   const tag = git('describe', '--tags', '--abbrev=0', ref);
   return { tag, commits_after_tag: Number(git('rev-list', '--count', tag + '..' + ref)), commit: git('rev-parse', ref) };
@@ -27,7 +34,13 @@ function base(fork) {
 const file = join(repo, 'bundle.json');
 const bundle = JSON.parse(readFileSync(file, 'utf8'));
 for (const [name, fork] of [['agent-desktop', desktopRepo], ['agent-browser', browserRepo]]) {
-  bundle.upstream[name] = { repository: bundle.upstream[name].repository, ...base(fork) };
+  const current = base(fork);
+  if (args.includes('--check') && Object.entries(current).some(([key, value]) => bundle.upstream[name][key] !== value)) {
+    throw new Error(name + ': bundle.json does not match the fetched official main. Update the base before packing.');
+  }
+  Object.assign(bundle.upstream[name], current);
 }
-writeFileSync(file, JSON.stringify(bundle, null, 2) + '\n');
-console.log(JSON.stringify(bundle.upstream, null, 2));
+if (!args.includes('--check')) {
+  writeFileSync(file, JSON.stringify(bundle, null, 2) + '\n');
+  console.log(JSON.stringify(bundle.upstream, null, 2));
+}

@@ -14,7 +14,7 @@ const store = require('../lib/routine-store');
 
 const FORM = { complete: true, tree: { role: 'window', name: '客户登记', children: [
   { role: 'textfield', name: '客户姓名', ref_id: '@s1:e1' }, { role: 'button', name: '保存', ref_id: '@s1:e2' }] } };
-const MAIN = { id: 'w-1', app_name: 'register.exe', title: '客户登记' };
+const MAIN = { id: 'w-1', app_name: 'register.exe', title: '客户登记', pid: 1, process_instance: 'a' };
 
 /**
  * A stand-in desktop: the window list changes when 保存 is clicked, the way the app under test behaves.
@@ -28,7 +28,7 @@ function desk({ opens = { id: 'w-9', app_name: 'register.exe', title: '已保存
     if (args[0] === 'list-windows') return open;
     if (args[0] === 'snapshot') return FORM;
     if (args[0] === 'set-value') return { disposition: { delivery: 'delivered_verified' } };
-    if (args[0] === 'click') { if (opens) open = [MAIN, opens]; return {}; }
+    if (args[0] === 'click') { if (opens) open = [MAIN, { ...MAIN, owner_window: MAIN.id, ...opens }]; return {}; }
     throw new Error('unexpected ' + args.join(' '));
   };
   const run = (source, extra) => runScript(source, { native: 'desktop', call, allowFinal: true, ...extra });
@@ -122,10 +122,10 @@ test('a routine run stops with EFFECT_MISMATCH when the window it opened before 
 
 test('a routine run stops when a window it never saw opens, and passes when the same window opens', async () => {
   await saveOne('unseen-window');
-  const surprise = desk({ opens: { id: 'w-8', app_name: 'updater.exe', title: '有新版本' } });
+  const surprise = desk({ opens: { id: 'w-8', app_name: 'updater.exe', title: '有新版本', pid: 2, process_instance: 'b' } });
   const err = await routines.runRoutine('unseen-window', { name: 'B' }, (source, extra) => surprise.run(source, extra)).catch(e => e);
   assert.equal(err.code, 'EFFECT_MISMATCH');
-  assert.ok(err.message.includes('expected window opened (register.exe "已保存"); found window opened (updater.exe "有新版本")'), err.message);
+  assert.deepEqual(err.details.found, [], 'an unrelated update is not evidence of a save');
   const retitled = desk({ opens: { id: 'w-8', app_name: 'register.exe', title: '保存成功' } });
   await routines.runRoutine('unseen-window', { name: 'B' }, (source, extra) => retitled.run(source, extra));
   const same = desk();

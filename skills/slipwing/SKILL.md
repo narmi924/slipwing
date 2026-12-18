@@ -154,7 +154,8 @@ menu. Read the current state before resuming the interrupted step.
   keyboard; nothing was sent), `MISSING_ARGS`, `EFFECT_MISMATCH`,
   `ELEMENT_NOT_FOUND`, `AMBIGUOUS_TARGET`, `TIMEOUT`, `ACTION_FAILED` (the app, page or tool refused the step; read
   `error`), `SCRIPT_ERROR` (the script itself threw), `INVALID_ARGS`, `FILE_NOT_FOUND`, `ROUTINE_NOT_FOUND`,
-  `BROWSER_BUSY`, `BROWSER_REFUSED` (the site kept the browser on its security check; `chrome.md`). `slipwing desktop`
+  `BROWSER_CONFIG` (an inherited browser setting conflicts with private browsing, so check the named setting before retrying),
+  `BROWSER_BUSY`, `BROWSER_REFUSED` (the site kept the browser on its security check, see `chrome.md`). `slipwing desktop`
   commands answer `{"ok": false, "error": {"code", "message", ...}}` instead.
 - Two runs at once never share a page. `browser_session` means another run was using the background browser, so this
   run had one of its own; a next script continues on that page with `run --session NAME` within 10 minutes.

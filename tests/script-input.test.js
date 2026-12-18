@@ -27,7 +27,7 @@ function tinyPng() {
     chunk('IDAT', deflateSync(Buffer.from([0, 255, 255, 255, 255]))), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const NOTEPAD = { id: 'w-1', app_name: 'notepad.exe', title: '无标题 - 记事本', visible: true, process_instance: 'p-1', bounds: { width: 100, height: 80 } };
+const NOTEPAD = { id: 'w-1', app_name: 'notepad.exe', title: '无标题 - 记事本', visible: true, pid: 1, process_instance: 'p-1', bounds: { width: 100, height: 80 } };
 const WINDOW = { complete: true, tree: { role: 'window', name: '记事本', children: [
   { role: 'textfield', name: '文本编辑器', ref_id: '@s1:e1' }, { role: 'button', name: '保存', ref_id: '@s1:e2' }] } };
 const DRAWN = { complete: true, tree: { role: 'window', name: '自绘窗口示例', children: [
@@ -130,7 +130,7 @@ test('a desktop click names the windows it opened and the title it changed', asy
   let clicked = false;
   const { run } = tools({
     'desktop list-windows': () => (clicked
-      ? [{ ...NOTEPAD, title: '报告.txt - 记事本' }, { id: 'w-2', app_name: 'notepad.exe', title: '另存为', visible: true }]
+      ? [{ ...NOTEPAD, title: '报告.txt - 记事本' }, { ...NOTEPAD, id: 'w-2', owner_window: 'w-1', title: '另存为' }]
       : [NOTEPAD]),
     'desktop snapshot': WINDOW,
     'desktop click': () => { clicked = true; return {}; },

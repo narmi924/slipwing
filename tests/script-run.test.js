@@ -206,6 +206,23 @@ test('a failing step stops the script and the error carries the step and a fresh
   assert.equal(tools.calls.filter(c => c.words[0] === 'fill').length, 1);
 });
 
+test('form values that look like browser flags remain text', async () => {
+  const sent = { receipt: { verified: true } };
+  const tools = fakeTools({
+    'browser snapshot': { snapshot: FORM, origin: 'http://x/' },
+    'browser fill': sent, 'browser type': sent, 'browser select': sent, 'browser find': sent,
+  });
+  await tools.run(`
+    await web.fill('@e2', '--observe');
+    await web.type('@e3', '--');
+    await web.select('@e4', '--by');`);
+  assert.deepEqual(tools.calls.map(c=>c.words).filter(a=>a[0]!=='snapshot'), [
+    ['fill','@e2','--','--observe'], ['type','@e3','--','--'], ['select','@e4','--','--by'],
+  ]);
+  await tools.run("await web.fill('Address', '--name')");
+  assert.deepEqual(tools.calls.at(-1).words, ['find','label','Address','fill','--exact','--','--name']);
+});
+
 test('a name the read does not show falls back to the label, and a hidden field is reported as missing', async () => {
   const tools = fakeTools({
     'browser snapshot': { snapshot: FORM, origin: 'http://x/' },
@@ -523,7 +540,7 @@ const SPOT = (text, x, y, whole = true) => ({ text, bounds: { x: x - 20, y: y - 
 function drawnTools(places, { tree = DRAWN, typed } = {}) {
   const shown = { ...places };
   return fakeTools({
-    'desktop list-windows': [{ id: 'w-7', app_name: 'pwsh.exe', title: '自绘窗口示例', visible: true, process_instance: 'p-7', bounds: { width: 100, height: 80 } }],
+    'desktop list-windows': [{ id: 'w-7', pid: 70, app_name: 'pwsh.exe', title: '自绘窗口示例', visible: true, process_instance: 'p-7', bounds: { width: 100, height: 80 } }],
     'desktop snapshot': tree,
     'desktop click': { disposition: { delivery: 'delivered_verified' } },
     'desktop mouse-click': { disposition: { delivery: 'delivered_unverified' } },

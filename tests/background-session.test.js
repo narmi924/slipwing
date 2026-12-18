@@ -29,7 +29,9 @@ function fakeBrowser(dir) {
 test('background web steps use their own session, whatever AGENT_BROWSER_SESSION says', { skip: process.platform !== 'win32' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'ad-session-'));
   const log = join(dir, 'calls.log');
-  const env = { ...process.env, AGENT_DESKTOP_HOME: dir, AGENT_BROWSER_BIN: fakeBrowser(dir), FAKE_LOG: log, AGENT_BROWSER_SESSION: 'work' };
+  const config = join(dir, 'config.json');
+  writeFileSync(config, '{}');
+  const env = { ...process.env, AGENT_DESKTOP_HOME: dir, AGENT_BROWSER_BIN: fakeBrowser(dir), FAKE_LOG: log, AGENT_BROWSER_SESSION: 'work', AGENT_BROWSER_CONFIG: config };
   const script = join(dir, 'task.js');
   writeFileSync(script, 'await web.open("http://127.0.0.1:1/x"); return 1;');
   spawnSync(process.execPath, [workflow, 'run', '--file', script], { env, encoding: 'utf8' });
@@ -39,6 +41,14 @@ test('background web steps use their own session, whatever AGENT_BROWSER_SESSION
     assert.match(call, /--session agent-desktop-background\b/, 'a session someone connected to their own Chrome is never used: ' + call);
   }
   writeFileSync(log, '');
+  for (const inherited of [{ AGENT_BROWSER_PROFILE: 'work' }, { AGENT_BROWSER_HEADED: '1' }]) {
+    const result = spawnSync(process.execPath, [workflow, 'run', '--file', script], { env: { ...env, ...inherited }, encoding: 'utf8' });
+    assert.match(result.stdout + result.stderr, /BROWSER_CONFIG/);
+  }
+  writeFileSync(config, JSON.stringify({ autoConnect: true }));
+  const blocked = spawnSync(process.execPath, [workflow, 'run', '--file', script], { env, encoding: 'utf8' });
+  assert.match(blocked.stdout + blocked.stderr, /BROWSER_CONFIG/);
+  assert.equal(readFileSync(log, 'utf8'), '', 'no browser process received a command');
   spawnSync(process.execPath, [workflow, 'run', '--file', script, '--session', 'named'], { env, encoding: 'utf8' });
   assert.match(readFileSync(log, 'utf8').split('\n')[0], /--session named\b/, 'a session the caller names on the command line still wins');
 });

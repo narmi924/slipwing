@@ -15,7 +15,7 @@ const { choosePage } = require('../lib/page-choice');
 const { typePage } = require('../lib/page-input');
 const { wheelPage, pointerPage, physicalPointer } = require('../lib/page-pointer');
 const { recordStep, readSteps } = require('../lib/flow-record');
-const { connect, disconnect, webPerform, withRoute, chromeFlags, savedRoute } = require('../lib/web-page');
+const { connect, disconnect, webPerform, withRoute, chromeFlags, savedRoute, fieldValues } = require('../lib/web-page');
 const { runScript, api } = require('../lib/script-run');
 const { foregroundInterruption } = require('../lib/script-call');
 const { space, spaceFlags } = require('../lib/space');
@@ -158,7 +158,7 @@ function choose({ session, tab, field, input, value, position, format }) {
       check();
     }
     if (choice.action === 'date') evaluate(finishChoice, key, 'date');
-    if (choice.action === 'fill' || choice.action === 'select') ab(choice.action, choice.selector, choice.argument);
+    if (choice.action === 'fill' || choice.action === 'select') ab(choice.action, choice.selector, ...fieldValues(choice.argument));
     if (choice.action === 'click') ab('click', choice.selector);
     const selected = evaluate(finishChoice, key);
     check();

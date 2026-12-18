@@ -187,13 +187,16 @@ test('a window that refuses posted text, such as Chromium, needs the real keyboa
   assert.ok(headedAt(allowed.calls) >= 0);
 });
 
-test('a window of the same app that opens after the posted click is its effect; another app changing is not', async () => {
-  const dialog = { ...WINDOW, id: 'w-9', title: '确认发送' };
+test('only the chosen document and its owned windows can confirm a posted click', async () => {
+  const dialog = { ...WINDOW, id: 'w-9', owner_window: WINDOW.id, title: '确认发送' };
   const opened = tools({ windows: state => (state.posted ? [WINDOW, dialog, OTHER] : [WINDOW, OTHER]) });
   const data = await opened.run(`return await desktop.click('自绘', '发送');`, { allowInput: true });
   assert.equal(data.result.background, true);
   assert.equal(headedAt(opened.calls), -1);
-  const elsewhere = tools({ windows: state => [WINDOW, state.posted ? { ...OTHER, title: '别的程序 - 新标题' } : OTHER] });
+  const sibling = { ...WINDOW, id: 'w-10', title: '同一程序的另一个文档' };
+  const elsewhere = tools({ windows: state => state.posted
+    ? [WINDOW, { ...sibling, title: '另一个文档 - 新标题' }, { ...dialog, owner_window: sibling.id }, { ...OTHER, title: '别的程序 - 新标题' }]
+    : [WINDOW, sibling, OTHER] });
   await assert.rejects(elsewhere.run(`return await desktop.click('自绘', '发送');`, { allowInput: true }), { code: 'CLICK_UNCONFIRMED' });
   assert.equal(headedAt(elsewhere.calls), -1);
 });
